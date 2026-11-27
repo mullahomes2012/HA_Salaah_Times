@@ -1,11 +1,12 @@
 {
   "domain": "awqaat_mt",
-  "name": "Awqaat MT",
-  "codeowners": ["@asad"],
+  "name": "Salaah Times",
+  "codeowners": ["@mullahomes2012"],
   "config_flow": true,
-  "documentation": "https://github.com/mullatech/awqaat-mt-ha",
-  "issue_tracker": "https://github.com/mullatech/awqaat-mt-ha/issues",
+  "documentation": "https://github.com/mullahomes2012/HA_Salaah_Times",
+  "integration_type": "service",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/mullahomes2012/HA_Salaah_Times/issues",
   "requirements": [],
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

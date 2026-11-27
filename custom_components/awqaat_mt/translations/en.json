@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Add an Awqaat MT sheet",
+        "title": "Add a Salaah Times sheet",
         "description": "Give this sheet a name (e.g. Quba, 18 Degrees) and paste its published sheet link (File > Share > Publish to web). {error_detail}",
         "data": {
           "name": "Name",

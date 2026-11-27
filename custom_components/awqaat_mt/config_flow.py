@@ -1,14 +1,14 @@
-"""Config flow for Awqaat MT."""
+"""Config flow for Salaah Times."""
 from __future__ import annotations
 
 import logging
 from typing import Any
 
-import aiohttp
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
-from homeassistant.data_entry_flow import FlowResult
+from homeassistant.config_entries import ConfigFlowResult
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import CONF_COLUMNS, CONF_DATE_COLUMN, CONF_NAME, CONF_SHEET_URL, DOMAIN
 from .sheet_client import (
@@ -37,8 +37,8 @@ class _SheetFlowMixin:
         """Normalize + fetch the sheet, populate self._headers. Returns an error dict or None."""
         try:
             csv_url = normalize_to_csv_url(raw_url)
-            async with aiohttp.ClientSession() as session:
-                csv_text = await fetch_csv_text(session, csv_url)
+            session = async_get_clientsession(self.hass)
+            csv_text = await fetch_csv_text(session, csv_url)
             headers = parse_headers(csv_text)
         except SheetError as err:
             _LOGGER.debug("Sheet fetch/parse failed: %s", err)
@@ -68,7 +68,7 @@ class _SheetFlowMixin:
 
 
 class AwqaatConfigFlow(config_entries.ConfigFlow, _SheetFlowMixin, domain=DOMAIN):
-    """Handle a config flow for Awqaat MT (one entry per sheet)."""
+    """Handle a config flow for Salaah Times (one entry per sheet)."""
 
     VERSION = 1
 
@@ -77,7 +77,7 @@ class AwqaatConfigFlow(config_entries.ConfigFlow, _SheetFlowMixin, domain=DOMAIN
         self._headers: list[str] = []
         self._selected: list[str] = []
 
-    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
             error = await self._fetch_headers(user_input[CONF_NAME], user_input[CONF_SHEET_URL])
@@ -99,7 +99,7 @@ class AwqaatConfigFlow(config_entries.ConfigFlow, _SheetFlowMixin, domain=DOMAIN
             description_placeholders={"error_detail": getattr(self, "_last_error_detail", "")},
         )
 
-    async def async_step_columns(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_columns(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             self._selected = [h for h, enabled in user_input.items() if enabled]
             if not self._selected:
@@ -112,7 +112,7 @@ class AwqaatConfigFlow(config_entries.ConfigFlow, _SheetFlowMixin, domain=DOMAIN
 
         return self.async_show_form(step_id="columns", data_schema=self._columns_schema())
 
-    async def async_step_naming(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_naming(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             columns = {
                 header: {"enabled": True, "friendly_name": friendly_name.strip() or header}
@@ -142,7 +142,7 @@ class AwqaatOptionsFlow(config_entries.OptionsFlow, _SheetFlowMixin):
         self._headers: list[str] = []
         self._selected: list[str] = []
 
-    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
             error = await self._fetch_headers(user_input[CONF_NAME], user_input[CONF_SHEET_URL])
@@ -164,7 +164,7 @@ class AwqaatOptionsFlow(config_entries.OptionsFlow, _SheetFlowMixin):
             description_placeholders={"error_detail": getattr(self, "_last_error_detail", "")},
         )
 
-    async def async_step_columns(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_columns(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         existing = self._entry.data.get(CONF_COLUMNS, {})
         current_defaults = {h: cfg.get("enabled", False) for h, cfg in existing.items()}
 
@@ -182,7 +182,7 @@ class AwqaatOptionsFlow(config_entries.OptionsFlow, _SheetFlowMixin):
             step_id="columns", data_schema=self._columns_schema(current_defaults)
         )
 
-    async def async_step_naming(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_naming(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         existing = self._entry.data.get(CONF_COLUMNS, {})
         name_defaults = {h: cfg.get("friendly_name", h) for h, cfg in existing.items()}
 

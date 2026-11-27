@@ -1,4 +1,4 @@
-"""Fetch and parse a published Google Sheet for Awqaat MT."""
+"""Fetch and parse a published Google Sheet for Salaah Times."""
 from __future__ import annotations
 
 import csv
@@ -56,7 +56,7 @@ def normalize_to_csv_url(raw_url: str) -> str:
         raise SheetError(
             "This looks like a normal edit link, not a published one. In the "
             "sheet, use File > Share > Publish to web and paste that link "
-            "instead (Awqaat MT never uses your edit link)."
+            "instead (Salaah Times never uses your edit link)."
         )
 
     raise SheetError(
@@ -99,6 +99,13 @@ def parse_headers(csv_text: str) -> list[str]:
     headers = [h.strip() for h in headers if h.strip()]
     if not headers:
         raise SheetError("Couldn't find any column headers in the sheet.")
+    dupes = sorted({h for h in headers if headers.count(h) > 1})
+    if dupes:
+        raise SheetError(
+            "These column headers appear more than once in the sheet: "
+            + ", ".join(dupes)
+            + ". Give each column a unique header and try again."
+        )
     return headers
 
 
